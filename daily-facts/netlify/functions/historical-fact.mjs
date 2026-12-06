@@ -11,8 +11,11 @@ export default async () => {
   const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
   const message = await client.messages.create({
-    model: "claude-haiku-4-5",
-    max_tokens: 256,
+    model: "claude-haiku-5-5",
+    // Haiku 5.5 thinks by default and thinking counts toward max_tokens, so
+    // leave headroom and keep effort low for this one-liner.
+    max_tokens: 2048,
+    output_config: { effort: "low" },
     messages: [
       {
         role: "user",
@@ -21,7 +24,14 @@ export default async () => {
     ],
   });
 
-  const fact = message.content[0].text;
+  if (message.stop_reason === "refusal") {
+    return Response.json({ error: "The model declined to answer" }, { status: 502 });
+  }
+  // A response can start with thinking blocks, so find the text block by type.
+  const fact = message.content.find((b) => b.type === "text")?.text?.trim();
+  if (!fact) {
+    return Response.json({ error: "The model returned no text" }, { status: 502 });
+  }
 
   // Append to the blob for today's date
   const existing = await store.get(key, { type: "json" }).catch(() => null);
