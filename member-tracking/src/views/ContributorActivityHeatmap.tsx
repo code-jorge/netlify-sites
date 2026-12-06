@@ -71,7 +71,7 @@ const ContributorActivityHeatmap: React.FC = () => {
   const circleRadius = 8;
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+    <div className="bg-white rounded-xl shadow-xs border border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -157,7 +157,7 @@ const ContributorActivityHeatmap: React.FC = () => {
             <div className="min-w-max">
               <div className="sticky top-0 bg-white z-10 border-b border-gray-200 pb-4 mb-4">
                 <div className="flex items-center">
-                  <div className="w-48 flex-shrink-0 sticky left-0 bg-white z-20"></div>
+                  <div className="w-48 shrink-0 sticky left-0 bg-white z-20"></div>
                   <div className="flex">
                     {days.map((day) => (
                       <div
@@ -175,9 +175,9 @@ const ContributorActivityHeatmap: React.FC = () => {
               </div>
               {committers.map((committer) => (
                 <div key={committer.id} className="flex items-center border-b border-gray-50 last:border-b-0">
-                  <div className="w-48 flex-shrink-0 p-3 bg-gray-50 sticky left-0 z-10 border-r border-gray-200">
+                  <div className="w-48 shrink-0 p-3 bg-gray-50 sticky left-0 z-10 border-r border-gray-200">
                     <div className="flex items-center space-x-3">
-                      <div className="flex-shrink-0 h-8 w-8 flex items-center justify-center rounded-lg bg-white border border-gray-200">
+                      <div className="shrink-0 h-8 w-8 flex items-center justify-center rounded-lg bg-white border border-gray-200">
                         <div style={{ color: getPlatformColor(committer.provider) }}>
                         <PlatformIcon platform={committer.provider} className="w-4 h-4" />
                       </div>
@@ -253,7 +253,7 @@ const ContributorActivityHeatmap: React.FC = () => {
                             stroke="white"
                             strokeWidth="2"
                             opacity={1}
-                            className="transition-all duration-200 cursor-pointer drop-shadow-sm hover:opacity-80"
+                            className="transition-all duration-200 cursor-pointer drop-shadow-xs hover:opacity-80"
                             style={{ filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1))' }}
                           >
                             <title>{`@${dayContributor.provider_slug} was active on ${day}`}</title>

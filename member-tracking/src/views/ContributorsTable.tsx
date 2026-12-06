@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { getLatestDay, formatDate, formatISODate, getCurrentDateRange } from '../utils/date';
 import { flattenContributorData, filterContributorsBySearchAndDay } from '../utils/data';
 import { formatProvider, getPlatformTextColor } from '../utils/platform';
@@ -14,7 +14,7 @@ const ContributorsTable: React.FC = () => {
   const [, end] = getCurrentDateRange();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDay, setSelectedDay] = useState<Date | null>(end);
+  const [pickedDay, setSelectedDay] = useState<Date | null>(end);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
@@ -28,12 +28,8 @@ const ContributorsTable: React.FC = () => {
 
   const latestDay = getLatestDay(availableDates);
 
-  // Set selected day to latest day when data loads
-  useEffect(() => {
-    if (latestDay && !selectedDay) {
-      setSelectedDay(latestDay);
-    }
-  }, [latestDay, selectedDay]);
+  // Fall back to the latest day with data until the user picks one.
+  const selectedDay = pickedDay ?? latestDay;
 
   if (isLoading) {
     return (
@@ -60,7 +56,7 @@ const ContributorsTable: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+    <div className="bg-white rounded-xl shadow-xs border border-gray-200 h-full flex flex-col">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -128,7 +124,7 @@ const ContributorsTable: React.FC = () => {
               <tr key={contributor.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
-                    <div className={`flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-gray-100 ${getPlatformTextColor(contributor.provider)}`}>
+                    <div className={`shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-gray-100 ${getPlatformTextColor(contributor.provider)}`}>
                       <PlatformIcon platform={contributor.provider} className="w-5 h-5" />
                     </div>
                     <div className="ml-4">
@@ -144,7 +140,7 @@ const ContributorsTable: React.FC = () => {
                 <td className="px-6 py-4 whitespace-nowrap">
                   {contributor.member ? (
                     <div className="flex items-center">
-                      <div className="flex-shrink-0 h-8 w-8">
+                      <div className="shrink-0 h-8 w-8">
                         <img
                           className="h-8 w-8 rounded-full object-cover ring-2 ring-white"
                           src={contributor.member.avatar}

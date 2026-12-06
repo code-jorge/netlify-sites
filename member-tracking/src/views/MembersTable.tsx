@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useMembers } from '../hooks/useMembers';
 import { getMemberDisplayName } from '../utils/member';
 import { getRoleDisplayName } from '../utils/role';
@@ -14,7 +14,7 @@ const MembersTable: React.FC = () => {
   const [, end] = getCurrentDateRange();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDay, setSelectedDay] = useState<Date | null>(end);
+  const [pickedDay, setSelectedDay] = useState<Date | null>(end);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   
@@ -28,12 +28,8 @@ const MembersTable: React.FC = () => {
 
   const latestDay = getLatestDay(availableDates);
 
-  // Set selected day to latest day when data loads
-  useEffect(() => {
-    if (latestDay && !selectedDay) {
-      setSelectedDay(latestDay);
-    }
-  }, [latestDay, selectedDay]);
+  // Fall back to the latest day with data until the user picks one.
+  const selectedDay = pickedDay ?? latestDay;
 
   if (isLoading) {
     return (
@@ -60,7 +56,7 @@ const MembersTable: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+    <div className="bg-white rounded-xl shadow-xs border border-gray-200 h-full flex flex-col">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -128,7 +124,7 @@ const MembersTable: React.FC = () => {
               <tr key={member.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
-                    <div className="flex-shrink-0 h-10 w-10">
+                    <div className="shrink-0 h-10 w-10">
                       <MemberAvatar member={member} size="md" />
                     </div>
                     <div className="ml-4">

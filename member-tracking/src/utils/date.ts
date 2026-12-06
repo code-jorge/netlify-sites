@@ -50,7 +50,7 @@ export const isDateInRange = (date: Date, otherDate: Date | null): boolean => {
 
 export const getLatestDay = (data: Date[]): Date | null => {
   if (data.length === 0) return null;
-  const sortedDays = data.sort((a, b) => b.getTime() - a.getTime());
+  const sortedDays = [...data].sort((a, b) => b.getTime() - a.getTime());
   return sortedDays[0];
 };
 

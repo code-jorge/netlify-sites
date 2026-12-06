@@ -68,7 +68,7 @@ export const generateExportFilename = (startDate: Date | null, endDate: Date | n
   return filename;
 };
 
-export const downloadJsonData = (data: any, filename: string) => {
+export const downloadJsonData = (data: unknown, filename: string) => {
   const dataStr = JSON.stringify(data, null, 2);
   const dataBlob = new Blob([dataStr], { type: 'application/json' });
   const url = URL.createObjectURL(dataBlob);

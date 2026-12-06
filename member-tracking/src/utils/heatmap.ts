@@ -38,7 +38,7 @@ export const processHeatmapData = <T extends { id: string }>(
     return `${y}-${m}-${day}`;
   };
 
-  let days: string[] = [];
+  const days: string[] = [];
 
   if (startDate && endDate) {
     // build range strictly from the provided dates
