@@ -90,9 +90,9 @@ const App = ()=> {
           drawBoxes({ predictions, canvas, aspectRatio })
         });
     }
-    setInterval(detect, REFRESH_TIME)
+    const intervalId = setInterval(detect, REFRESH_TIME)
     return ()=> {
-      clearInterval(detect)
+      clearInterval(intervalId)
     }
   }, [isVideoActive, model, aspectRatio])
 
