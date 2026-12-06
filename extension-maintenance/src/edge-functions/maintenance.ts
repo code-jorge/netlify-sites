@@ -7,10 +7,10 @@ const handler = async (request: Request, context: Context) => {
   const store = getStore('maintenance');
   if (!store) return await context.next();
   // If maintenance mode is not enabled return
-  const status = await store.get('status');
+  const status = await store.get('status', { type: 'text' });
   if (status !== 'enabled') return await context.next();
   // Get the maintenance message
-  const reason = await store.get('message');
+  const reason = await store.get('message', { type: 'text' });
   // Return the maintenance template
   return new Response(generateTemplate(reason), {
     headers: { "content-type": "text/html" },

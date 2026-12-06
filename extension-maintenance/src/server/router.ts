@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { procedure, router } from "./trpc.js";
-import { SiteSettingsSchema } from "../schema/SiteSettings.js";
+import { SiteSettingsSchema, type SiteSettings } from "../schema/SiteSettings.js";
 
 
 export const appRouter = router({
@@ -10,7 +10,8 @@ export const appRouter = router({
         if (!teamId || !siteId) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "teamId and siteId and required" });
         }
-        return (await client.getSiteConfiguration(teamId, siteId))?.config;
+        // @netlify/sdk 5 types stored configuration as `unknown`.
+        return (await client.getSiteConfiguration(teamId, siteId))?.config as SiteSettings | undefined;
       } catch (e) {
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to read site settings", cause: e });
       }

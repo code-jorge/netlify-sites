@@ -7,10 +7,9 @@ import {
   FormField,
   SiteGeneralConfigurationSurface,
 } from "@netlify/sdk/ui/react/components";
-import { useNetlifySDK } from "@netlify/sdk/ui/react";
 import { SiteSettingsSchema } from "../../schema/SiteSettings";
-import { trpc } from "../trpc";
-import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "../trpc";
 
 const DEFAULT_SITE_SETTINGS = {
   enabled: false,
@@ -19,13 +18,14 @@ const DEFAULT_SITE_SETTINGS = {
 
 export const SiteGeneralConfiguration = () => {
 
-  const trpcUtils = trpc.useUtils();
-  const siteSettingsQuery = trpc.siteSettings.read.useQuery();
-  const siteSettingsMutation = trpc.siteSettings.update.useMutation({
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const siteSettingsQuery = useQuery(trpc.siteSettings.read.queryOptions());
+  const siteSettingsMutation = useMutation(trpc.siteSettings.update.mutationOptions({
     onSuccess: async () => {
-      await trpcUtils.siteSettings.read.invalidate();
+      await queryClient.invalidateQueries({ queryKey: trpc.siteSettings.read.queryKey() });
     },
-  });
+  }));
 
   const onSubmit = (values: { enabled: boolean, reason: string })=> {
     siteSettingsMutation.mutateAsync(values);

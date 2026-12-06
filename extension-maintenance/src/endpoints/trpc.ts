@@ -6,7 +6,8 @@ export const config: Config = {
   path: ["/api/trpc{/*}?"],
 };
 
-const handler = createNetlifyTRPCHandler({
+// Explicit annotation keeps the declaration emit portable under TypeScript 6 (TS2883).
+const handler: ReturnType<typeof createNetlifyTRPCHandler> = createNetlifyTRPCHandler({
   endpoint: "/api/trpc",
   router: appRouter,
 });
