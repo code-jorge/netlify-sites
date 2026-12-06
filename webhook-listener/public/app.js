@@ -15,6 +15,15 @@ const loadWebhooks = async (page = 1) => {
   }
 };
 
+// Webhook payloads come from anyone who can POST to /api/webhook, so escape
+// everything before it goes into innerHTML.
+const escapeHtml = (value) => String(value)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 const displayWebhooks = (webhooks) => {
   const content = document.getElementById('content');
   const errorContainer = document.getElementById('error-container');
@@ -35,11 +44,11 @@ const displayWebhooks = (webhooks) => {
   const webhooksHtml = webhooks.map(webhook => `
     <div class="webhook-card">
       <div class="webhook-header">
-        <span class="webhook-id">${webhook.id}</span>
-        <span class="webhook-time">${new Date(webhook.receivedAt).toLocaleString()}</span>
+        <span class="webhook-id">${escapeHtml(webhook.id)}</span>
+        <span class="webhook-time">${escapeHtml(new Date(webhook.receivedAt).toLocaleString())}</span>
       </div>
       <div class="json-viewer">
-        <pre>${JSON.stringify(webhook.data, null, 2)}</pre>
+        <pre>${escapeHtml(JSON.stringify(webhook.data, null, 2))}</pre>
       </div>
     </div>
   `).join('');
@@ -64,7 +73,7 @@ const updateStats = (pagination) => {
 
 const displayError = (message) => {
   const errorContainer = document.getElementById('error-container');
-  errorContainer.innerHTML = `<div class="error">⚠️ Error: ${message}</div>`;
+  errorContainer.innerHTML = `<div class="error">⚠️ Error: ${escapeHtml(message)}</div>`;
   const content = document.getElementById('content');
   content.innerHTML = '';
 };
