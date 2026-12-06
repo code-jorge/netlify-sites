@@ -6,6 +6,8 @@ export interface ModelEntry {
   id: string;
   label: string;
   provider: Provider;
+  /** Superseded: kept so existing games still resolve and finish, but not offered for new games. */
+  deprecated?: boolean;
 }
 
 export interface ModelsFile {

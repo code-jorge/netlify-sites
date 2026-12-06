@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ModelEntry } from "../lib/api.js";
 import { ModelSelect } from "./ModelSelect.js";
 import styles from "./GameSetup.module.css";
@@ -9,7 +9,13 @@ interface Props {
   onCreated: (gameId: string) => void;
 }
 
-export const GameSetup = ({ models, defaultPrompt, onCreated }: Props) => {
+export const GameSetup = ({ models: allModels, defaultPrompt, onCreated }: Props) => {
+  // Deprecated models stay in the list for labelling old games, but new games
+  // can only use current ones.
+  const models = useMemo(
+    () => allModels.filter((m) => !m.deprecated),
+    [allModels],
+  );
   const [whiteModel, setWhiteModel] = useState("");
   const [blackModel, setBlackModel] = useState("");
   const [whitePrompt, setWhitePrompt] = useState("");

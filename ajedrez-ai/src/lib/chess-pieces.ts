@@ -19,7 +19,8 @@ export const PIECE_LABEL: Record<PieceCode, string> = {
 };
 
 // Extracts the moved piece from a SAN string. Castling counts as a king move.
-export const pieceFromSan = (san: string): PieceCode => {
+export const pieceFromSan = (san: string | null): PieceCode => {
+  if (!san) return "P";
   if (san.startsWith("O-O")) return "K";
   const c = san[0];
   if (c === "K" || c === "Q" || c === "R" || c === "B" || c === "N") return c;

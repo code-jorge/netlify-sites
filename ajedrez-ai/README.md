@@ -74,6 +74,8 @@ Schema changes go through migration files. Never `CREATE/ALTER/DROP` via `netlif
 
 Edit `netlify/functions/lib/models.json` — each `id` must match an identifier supported by Netlify AI Gateway and the `provider` must be `anthropic`, `openai`, or `google`. The frontend reads this list through `/api/models`, so the UI updates as soon as the function bundle picks up the new file.
 
+To retire a model, set `"deprecated": true` on its entry instead of deleting it: it disappears from the model picker and `/api/games` rejects it for new games, but existing games keep their labels and in-progress games can still finish.
+
 ### Schema
 
 - `games` — one row per match. Holds the two chosen models, both system prompts, current FEN, current PGN, status, and result reason.

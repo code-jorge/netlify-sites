@@ -73,7 +73,7 @@ async function callAnthropic(
   const client = new Anthropic();
   const res = await client.messages.create({
     model: modelId,
-    // Claude 5.5-generation models always think, and thinking tokens count
+    // Current Claude models (Fable 5.x and the 5.5 generation) always think, and thinking tokens count
     // against max_tokens, so leave plenty of headroom for the JSON reply.
     max_tokens: 16000,
     system: systemPrompt,

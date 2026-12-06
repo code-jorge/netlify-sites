@@ -2,6 +2,7 @@ export interface ModelEntry {
   id: string;
   label: string;
   provider: "anthropic" | "openai" | "google";
+  deprecated?: boolean;
 }
 
 export interface ModelsResponse {

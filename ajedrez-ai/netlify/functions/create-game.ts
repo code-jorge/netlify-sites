@@ -34,6 +34,17 @@ export default async (req: Request) => {
         { status: 400 },
       );
     }
+    const deprecated = [whiteModel, blackModel].filter(
+      (id) => findModel(id)?.deprecated,
+    );
+    if (deprecated.length) {
+      return Response.json(
+        {
+          error: `Deprecated model id(s) can't start new games: ${[...new Set(deprecated)].join(", ")}`,
+        },
+        { status: 400 },
+      );
+    }
 
     const whitePrompt = (body.whitePrompt ?? "").trim() || DEFAULT_PROMPT;
     const blackPrompt = (body.blackPrompt ?? "").trim() || DEFAULT_PROMPT;
