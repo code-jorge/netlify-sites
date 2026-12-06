@@ -1,13 +1,32 @@
 export const NUMBERS = [1, 2, 3, 4, 5]
-export const SYMBOLS = ['clubs', 'arrows', 'swords', 'shields']
-export const COLORS = ['black', 'red', 'blue']
-export const TYPES = ['number', 'symbol', 'color']
-export const RANK = { color: 0, symbol: 1, number: 2 }
-export const VAL = { color: 3, symbol: 4, number: 5 }
+export const COLORS = ['black', 'red', 'blue', 'purple']
+export const SYMBOLS = ['triangle', 'circle', 'rhombus']
+// Ordered rarest first: a number matches 1 river card in 5, a color 1 in 4, a symbol 1 in 3.
+export const TYPES = ['number', 'color', 'symbol']
+export const RANK = { symbol: 0, color: 1, number: 2 }
+export const VAL = { symbol: 3, color: 4, number: 5 }
 export const BONUS = [0, 0, 0, 0, 0, 1, 2]
 export const WIN = 2
 export const RIVER_LEN = 7
 export const HAND = 3
+export const TARGET = 35
+
+// A match is a series of games. Totals only change when a game ends.
+export const newMatch = () => ({ player: 0, bot: 0, games: 0 })
+
+export const recordGame = (match, scores) => ({
+  player: match.player + scores.player,
+  bot: match.bot + scores.bot,
+  games: match.games + 1,
+})
+
+// null while the match is still on; otherwise 'player', 'bot' or 'tie'.
+export function matchWinner(match) {
+  if (match.player < TARGET && match.bot < TARGET) return null
+  if (match.player > match.bot) return 'player'
+  if (match.bot > match.player) return 'bot'
+  return 'tie'
+}
 
 export function makeDeck() {
   const deck = []

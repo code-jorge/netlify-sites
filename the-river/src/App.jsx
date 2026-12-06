@@ -1,7 +1,33 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Card from './Card.jsx'
-import { newGame, matches, scoreSlot, points, TYPES, RIVER_LEN, BONUS, VAL, WIN } from './game.js'
+import RulesDialog from './RulesDialog.jsx'
+import {
+  newGame,
+  matches,
+  scoreSlot,
+  points,
+  TYPES,
+  RIVER_LEN,
+  BONUS,
+  TARGET,
+  newMatch,
+  recordGame,
+  matchWinner,
+} from './game.js'
 import { botPlace, botClaim } from './bot.js'
+
+const MATCH_KEY = 'the-river:match'
+
+// The match total survives reloads. A finished match starts fresh.
+function loadMatch() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MATCH_KEY))
+    if (m && [m.player, m.bot, m.games].every(Number.isFinite) && !matchWinner(m)) return m
+  } catch {
+    // Storage unavailable or corrupt: start a new match.
+  }
+  return newMatch()
+}
 
 const TYPE_LABEL = { number: 'Number', symbol: 'Symbol', color: 'Color' }
 const clone = (g) => structuredClone(g)
@@ -110,25 +136,43 @@ function ClaimPills({ used, who }) {
   )
 }
 
-function Rules() {
+function MatchSide({ who, total, current, side, live }) {
+  const pct = Math.min(100, (total / TARGET) * 100)
   return (
-    <details className="rules">
-      <summary>How to play</summary>
-      <div className="rules__body">
-        <p>Over 7 turns a river card is flipped. Each turn you may place one of your 3 cards face down beside it, or pass. The bot does the same at the same time.</p>
-        <p>Then the river is counted in order. For each of your cards, claim the number, symbol or color it shares with the river card. You can claim each type only once, and a misclaim still uses up that type.</p>
-        <p>Valid claims score color {VAL.color}, symbol {VAL.symbol}, number {VAL.number}. The 6th and 7th river cards add +{BONUS[5]} and +{BONUS[6]}.</p>
-        <p>If you both played on the same river card, the rarer type wins and scores +{WIN} more: number beats symbol, symbol beats color. The same type washes both cards away. An invalid card always loses the contest.</p>
+    <div className={`match-side match-side--${side}`}>
+      <div className="match-side__row">
+        <span className="match-side__who">{who}</span>
+        <strong className="match-side__total">{total}</strong>
+        {live && <span className="match-side__game">+{current} this game</span>}
       </div>
-    </details>
+      <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={total} aria-label={`${who}: ${total} of ${TARGET}`}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   )
 }
 
 export default function App() {
   const [game, setGame] = useState(newGame)
+  const [match, setMatch] = useState(loadMatch)
   const [selected, setSelected] = useState(null)
+  const [rulesOpen, setRulesOpen] = useState(false)
 
-  const update = (fn) => setGame((g) => fn(clone(g)))
+  useEffect(() => {
+    try {
+      localStorage.setItem(MATCH_KEY, JSON.stringify(match))
+    } catch {
+      // Private mode or full storage: the match just won't survive a reload.
+    }
+  }, [match])
+
+  const update = (fn) => {
+    const next = fn(clone(game))
+    setGame(next)
+    // The match total only moves once a game is over.
+    if (game.phase !== 'over' && next.phase === 'over') setMatch((m) => recordGame(m, next.scores))
+  }
+  const winner = matchWinner(match)
   const s = game.phase === 'place' ? game.turn : game.countSlot
   const currentRiver = game.river[game.turn]
 
@@ -136,7 +180,8 @@ export default function App() {
     update((g) => place(g, id))
     setSelected(null)
   }
-  const restart = () => {
+  const nextGame = () => {
+    if (winner) setMatch(newMatch())
     setGame(newGame())
     setSelected(null)
   }
@@ -204,16 +249,31 @@ export default function App() {
     }
   } else {
     const d = game.scores.player - game.scores.bot
+    const held = game.hands.player.length
+    const matchLine =
+      winner === 'player'
+        ? `You win the match, ${match.player} to ${match.bot}!`
+        : winner === 'bot'
+          ? `The bot wins the match, ${match.bot} to ${match.player}.`
+          : winner === 'tie'
+            ? `The match ends in a tie, ${match.player} each.`
+            : `Match: you ${match.player}, bot ${match.bot}. First to ${TARGET} wins.`
     status = (
-      <p className="final">
-        {d > 0 ? `You win by ${d}.` : d < 0 ? `The bot wins by ${-d}.` : 'A tie.'} Final score: you {game.scores.player}, bot {game.scores.bot}.
-        {game.hands.player.length > 0 && ` You held ${game.hands.player.length} card${game.hands.player.length > 1 ? 's' : ''}.`}
-      </p>
+      <>
+        <p className="final">
+          {d > 0 ? `You win this game by ${d}.` : d < 0 ? `The bot wins this game by ${-d}.` : 'This game is a tie.'}
+        </p>
+        <p>
+          Game score: you {game.scores.player}, bot {game.scores.bot}.
+          {held > 0 && ` You held ${held} card${held > 1 ? 's' : ''}.`}
+        </p>
+        <p className={winner ? 'final final--match' : ''}>{matchLine}</p>
+      </>
     )
     controls = (
       <div className="controls">
-        <button className="btn btn--primary" onClick={restart}>
-          Play again
+        <button className="btn btn--primary" onClick={nextGame}>
+          {winner ? 'New match' : 'Next game'}
         </button>
       </div>
     )
@@ -223,19 +283,20 @@ export default function App() {
     <div className="app">
       <header className="top">
         <h1 className="title">The River</h1>
-        <div className="score" aria-live="polite">
-          <div className="score__side">
-            <span>You</span>
-            <strong>{game.scores.player}</strong>
-          </div>
-          <div className="score__side score__side--bot">
-            <span>Bot</span>
-            <strong>{game.scores.bot}</strong>
-          </div>
-        </div>
+        <button className="btn btn--soft" onClick={() => setRulesOpen(true)}>
+          How to play
+        </button>
       </header>
 
-      <Rules />
+      <section className="scoreboard" aria-label="Score">
+        <p className="scoreboard__label">
+          {game.phase === 'over' ? `Game ${match.games}` : `Game ${match.games + 1}`} · first to {TARGET}
+        </p>
+        <MatchSide who="You" total={match.player} current={game.scores.player} side="player" live={game.phase !== 'over'} />
+        <MatchSide who="Bot" total={match.bot} current={game.scores.bot} side="bot" live={game.phase !== 'over'} />
+      </section>
+
+      <RulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
 
       <section className="bank bank--bot" aria-label="Bot's hand">
         <div className="bank__hand">

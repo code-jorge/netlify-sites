@@ -32,8 +32,8 @@ function bestOwn(items, used) {
 
 /**
  * Placement: the "balanced" strategy, the strongest in simulation.
- * Takes a number match any time, a symbol from the 2nd river card on,
- * a color only near the end, and always plays when it must to use its cards.
+ * Takes a number match any time, a color from the 2nd river card on,
+ * a symbol only near the end, and always plays when it must to use its cards.
  */
 export function botPlace(game) {
   const slot = game.turn
