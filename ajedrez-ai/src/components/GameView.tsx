@@ -50,6 +50,13 @@ export const GameView = ({ models }: Props) => {
   const [loading, setLoading] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Continuous play: when on, the next AI is asked for a move as soon as the
+  // previous one lands, until the game ends, an error occurs, or it's turned off.
+  const [autoPlay, setAutoPlay] = useState(false);
+  // The game id the view is showing now. A polling loop started for another
+  // game checks it and stops instead of writing that game's data into this view.
+  const activeIdRef = useRef(id);
+  activeIdRef.current = id;
   const currentMoveRef = useRef<HTMLLIElement | null>(null);
   const lastSeenMovesRef = useRef<{ id?: string; count: number }>({ count: 0 });
 
@@ -68,6 +75,8 @@ export const GameView = ({ models }: Props) => {
   useEffect(() => {
     setLoading(true);
     setData(null);
+    setPlaying(false);
+    setAutoPlay(false);
     load();
   }, [id, load]);
 
@@ -241,6 +250,7 @@ export const GameView = ({ models }: Props) => {
 
     while (Date.now() - startTime < TIMEOUT_MS) {
       await new Promise((r) => setTimeout(r, POLL_MS));
+      if (activeIdRef.current !== id) return; // user switched games
       try {
         const fresh = await api.getGame(id);
         setData(fresh);
@@ -255,9 +265,24 @@ export const GameView = ({ models }: Props) => {
         // transient — keep polling
       }
     }
+    if (activeIdRef.current !== id) return;
     setError("Move took too long to process. Try again.");
     setPlaying(false);
   }, [id, isLatest, data]);
+
+  const gameOver = data ? data.game.status !== "in_progress" : false;
+
+  // Continuous play loop: whenever the board is idle on the latest position
+  // and auto-play is on, ask the side to move. Each finished move flips
+  // `playing` back to false, which re-runs this effect for the next turn.
+  useEffect(() => {
+    if (!autoPlay) return;
+    if (error || gameOver) {
+      setAutoPlay(false);
+      return;
+    }
+    if (!playing && isLatest && data) play();
+  }, [autoPlay, error, gameOver, playing, isLatest, data, play]);
 
   // Play a sound whenever the move count increases for the active game (so
   // polling moves and refreshes both trigger it). Initial load and game
@@ -393,20 +418,45 @@ export const GameView = ({ models }: Props) => {
 
         <div className={styles.playRow}>
           {isLatest ? (
-            <button
-              className={styles.primary}
-              onClick={play}
-              disabled={!canPlay}
-              title={isOver ? "Game is over" : undefined}
-            >
-              {playing
-                ? "Thinking…"
-                : `Ask ${
-                    models.find((m) => m.id === nextModel)?.label ??
-                    nextModel ??
-                    "AI"
-                  } for a move`}
-            </button>
+            <>
+              <button
+                className={styles.primary}
+                onClick={play}
+                disabled={!canPlay || autoPlay}
+                title={isOver ? "Game is over" : undefined}
+              >
+                {playing
+                  ? "Thinking…"
+                  : `Ask ${
+                      models.find((m) => m.id === nextModel)?.label ??
+                      nextModel ??
+                      "AI"
+                    } for a move`}
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={autoPlay}
+                className={`${styles.autoToggle}${autoPlay ? ` ${styles.autoToggleOn}` : ""}`}
+                onClick={() => {
+                  if (!autoPlay) setError(null);
+                  setAutoPlay((v) => !v);
+                }}
+                disabled={isOver}
+                title={
+                  isOver
+                    ? "Game is over"
+                    : autoPlay
+                      ? "Stop after the current move"
+                      : "Keep asking the next AI for a move after every turn"
+                }
+              >
+                <span className={styles.autoTrack} aria-hidden="true">
+                  <span className={styles.autoThumb} />
+                </span>
+                Continuous play
+              </button>
+            </>
           ) : (
             <span className={styles.observingLabel}>
               <span className={styles.observingTag}>Observing</span>

@@ -285,6 +285,49 @@
   margin-top: 0;
 }
 
+.autoToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.autoToggleOn {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.autoTrack {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.autoThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 0.15s ease;
+}
+
+.autoToggleOn .autoTrack {
+  background: var(--accent);
+}
+
+.autoToggleOn .autoThumb {
+  transform: translateX(12px);
+}
+
 .primary {
   background: var(--accent);
   border-color: var(--accent);
